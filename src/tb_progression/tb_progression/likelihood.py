@@ -29,8 +29,8 @@ from dataclasses import dataclass
 import jax.numpy as jnp
 import numpy as np
 
-from tb_acf import latency_data
-from tb_acf.progression_stage.model import ProgressionCohortModel
+from tb_progression import latency_data
+from tb_progression.model import ProgressionCohortModel
 
 AGE_GROUPS = latency_data.AGE_GROUPS
 AGE_SPECIFIC = ("progression_rate", "containment_rate")

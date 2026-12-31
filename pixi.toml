@@ -1,13 +1,12 @@
 [workspace]
 channels = ["conda-forge"]
-name = "summer4template"
+name = "tb_progression"
 platforms = ["osx-arm64", "linux-64"]
 version = "0.1.0"
 
 [tasks]
 api ={ cmd = "python tools/summer4_api.py", description = "Look up the installed summer4 API: pixi run api [NAME | --search WORD | --source NAME | --where]" }
 check = { cmd = "python tools/check.py", description = "Run the tests, then every notebook headless (--quick: tests only)" }
-download-mortality = { cmd = "python tools/download_ragonnet_mortality.py", description = "Download the life tables and TB mortality data Ragonnet et al. used for the cohorts' background mortality into data/ (needs network): pixi run download-mortality [--ref REF]" }
 extract-latency = { cmd = "python tools/extract_latency_cohorts.py", description = "Extract the latency cohort data (Trauer 2016, Sloot 2014, Reichler 2018) from their PDFs in data/sources/ into data/" }
 clear-notebooks = { cmd = "python tools/clear_notebooks.py", description = "Clear outputs from every notebook before committing" }
 
@@ -19,7 +18,9 @@ pymupdf = ">=1.28.0,<3"
 [pypi-dependencies]
 # summer4 v0.3.0a6 (https://github.com/monash-emu/summer4/releases/tag/v0.3.0a6)
 summer4 = { git = "https://github.com/monash-emu/summer4.git", tag = "v0.3.0a6", extras = ["calibration", "pandas", "frames"] }
-tb_acf = { path = "src/tb_acf", editable = true }
+tb_progression = { path = "src/tb_progression", editable = true }
+# The cohort stage: the landscape model and its published fit. To move to a newer fit, change the tag
+tb_acf = { git = "https://github.com/monash-emu/tb_acf.git", tag = "cohort-v0.1", subdirectory = "src/tb_acf" }
 # JAX stack pinned exactly, to the versions monash-emu/summer4template#3 resolved and tested
 # (summer4 develops on JAX 0.6). summer4's pyproject.toml only sets lower bounds, so without
 # these pixi takes the newest releases: with JAX >= 0.11 and equinox 0.13.8, NUTS
@@ -39,15 +40,3 @@ ipywidgets = ">=8.1.8, <9"
 nbformat = ">=5.10.4, <6"
 nbclient = ">=0.10, <1"
 pytest = ">=8, <10"
-
-# R, for refreshing the Ragonnet cohort CSVs in data/ (tools/extract_ragonnet_cohorts.py).
-# Its own environment, without the default feature, keeps R out of the main one.
-[feature.extract.dependencies]
-python = "3.13.*"
-r-base = ">=4.4"
-
-[feature.extract.tasks]
-extract-cohorts = { cmd = "python tools/extract_ragonnet_cohorts.py", description = "Download Ragonnet's load_data.R and rewrite the cohort CSVs in data/ (needs network): pixi run extract-cohorts [--ref REF]" }
-
-[environments]
-extract = { features = ["extract"], no-default-feature = true }

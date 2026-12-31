@@ -1,8 +1,9 @@
 # Agent instructions
 
 This is a compartmental-modelling project built on
-[summer4](https://github.com/monash-emu/summer4), a JAX library for epidemic models. It
-started from `monash-emu/summer4template`. These instructions are for any coding agent
+[summer4](https://github.com/monash-emu/summer4), a JAX library for epidemic models: progression from
+infection to active TB, from contact cohorts. The model of active TB, and its fit, come from
+[tb_acf](https://github.com/monash-emu/tb_acf) (below). These instructions are for any coding agent
 (Claude Code, Codex, Cursor, Copilot, Gemini, ...) and for people new to summer4.
 
 ## Before you write any summer4 code
@@ -17,13 +18,10 @@ access, but it documents summer4's latest `main`, which may be ahead of the pin.
 1. Read [`docs/summer4-guide.md`](docs/summer4-guide.md). It covers the whole workflow
    (compartments, flows, infection, running, results, calibration) for exactly the pinned
    version, every snippet in it is tested, and section 10 lists the mistakes people make.
-2. Read this project's models: [`src/tb_acf/tb_acf/cohort_stage/model.py`](src/tb_acf/tb_acf/cohort_stage/model.py)
-   (the cohort model, built on the landscape in `active_course.py`) and
-   [`src/tb_acf/tb_acf/progression_stage/model.py`](src/tb_acf/tb_acf/progression_stage/model.py) (progression
-   from infection), and [`notebooks/03-CohortStage.ipynb`](notebooks/03-CohortStage.ipynb), where the
-   cohort model is run and calibrated. This branch is the natural history stage;
-   [`docs/natural-history-stage.md`](docs/natural-history-stage.md) says what it contains and what was
-   moved out.
+2. Read this project's model, [`src/tb_progression/tb_progression/model.py`](src/tb_progression/tb_progression/model.py)
+   (progression from infection, onto the landscape), and
+   [`notebooks/02-ProgressionStage.ipynb`](notebooks/02-ProgressionStage.ipynb), where it is run and calibrated. The
+   landscape it builds on is `tb_acf.active_course`, in the installed package.
 3. Look up anything else in the installed package rather than guessing:
 
    ```bash
@@ -52,27 +50,33 @@ Python, or a separate virtualenv.
 Supported platforms: macOS on Apple silicon (`osx-arm64`) and Linux (`linux-64`).
 Notebooks use the environment's kernel, `.pixi/envs/default/bin/python`.
 
+## The cohort stage (`tb_acf`)
+
+`tb_acf` is installed from a git tag (`pixi.toml`), not copied. Read it in
+`.pixi/envs/default/lib/python3.13/site-packages/tb_acf/`; its docs are at
+<https://github.com/monash-emu/tb_acf/tree/cohort-v0.1/docs> (`active-tb-landscape.md`, `cohort-stage.md`).
+
+- **Never edit the installed copy.** A change to the landscape or the cohort fit is made in `tb_acf`, tagged there, and
+  taken up here by changing the tag and running `pixi install`, then `pixi run check`.
+- **The fit** is `tb_acf.cohort_stage.published.load_published("main")`: the whole InferenceData; `load_published_meta`
+  says how it was made. The grid here must be the fit's grid.
+- `tb_progression/__init__.py` imports `tb_acf` first, because that switches off a JAX pass that gives wrong results.
+- `tb_acf.runs` and the `tb_acf` data loaders look for `results/` and `data/` beside their own source, so they do not work here.
+
 ## Layout
 
 | Path | What goes there |
 |---|---|
-| `notebooks/` | Narrated runs, in the order of the method: `01-ActiveLandscape`, `02-HistoricalCohorts`, `03-CohortStage`, `04-LatencyCohorts` (the raw latency cohort data, Trauer, Sloot and Reichler, before modelling), then `05-ProgressionStage` (the progression stage's fit, and natural history from infection to outcome). They import from the package and define no models. Committed **without outputs**. |
-| `src/tb_acf/tb_acf/` | The method, installed in editable mode (`import tb_acf`). The outer `src/tb_acf/` holds its `pyproject.toml`. |
-| `  parameters.py` | Every parameter, defined once: meaning, units, fixed value or estimated, source. |
-| `  active_course.py` | The active-TB landscape (focus x extent grid), shared by both stages. |
-| `  latency_data.py` | The contact cohorts for the progression stage (Trauer 2016, Sloot 2014, Reichler 2018): sources, published totals, loaders. |
-| `  cohort_stage/` | Cohort stage: the cohort data, the studies of conversion from C to O and of reversion (`conversion.py`), cohort model, hierarchical likelihood, fit, and where the fit is saved. |
-| `  progression_stage/` | Progression stage: the progression cohort model (infection states, the landscape, detection in contact cohorts), its likelihood, and the fit (`fit.py`: sources, priors, NUTS; `docs/progression-stage.md`). |
-| `  natural_history.py` | Natural history from infection to outcome: the untreated course of a newly infected person, from the two stages together. |
-| `  detection.py` | How detection depends on extent on the landscape (used for detection in contact cohorts). |
-| `  cohort_stage/published/` | Cohort-stage fits that other analyses use, whole and committed (`published.py`, `tools/publish_cohort_fit.py`; `docs/remote-running.md`). Never edit by hand. |
-| `  runs.py` | Run IDs (UTC launch time and short commit) and each run's `run.json`; the `latest` finished run. |
-| `  io.py`, `inspect.py`, `plotting.py` | Numerical plumbing and utilities (lighter documentation). |
-| `tests/` | pytest tests, run by `pixi run check`. `test_regression.py` checks the code against reference values recorded before the restructure (`tests/golden/`); `test_summer4_guide.py` keeps the guide honest. |
-| `docs/` | `summer4-guide.md` (the summer4 reference for the pinned version), `active-tb-landscape.md` (the landscape's design), `natural-history-stage.md` (the natural history stage's scope and plan, and what is left to the simulation stage), `case-detection.md` (passive detection and ACF on the landscape; the extent form is used in the progression stage, the rest is for the simulation stage), `progression-from-infection-data.md` (which cohorts inform progression from infection, and why), `progression-from-infection-structure.md` (the structure of progression from infection), `progression-stage.md` (the progression stage's method, draft), `remote-running.md` (run IDs, and fits on M3). |
-| `tools/` | `run_cohort_stage.py` (the cohort stage from the command line), `m3/launch.sh` and `m3/job.sbatch` (fits on M3), `download_ragonnet_mortality.py` (`pixi run download-mortality`), `extract_latency_cohorts.py` (`pixi run extract-latency`), `summer4_api.py` (`pixi run api`), `check.py`, `clear_notebooks.py`. |
-| `data/` | Input data, each file stamped with the UTC time it was fetched; code reads the newest. Ragonnet cohorts (`pixi run extract-cohorts`), the life tables and TB mortality Ragonnet et al. used for the cohorts' background mortality (`pixi run download-mortality`) and the latency cohorts (`pixi run extract-latency`, from the papers' PDFs in `data/sources/`, which is gitignored: the PDFs are copyrighted, and each is pinned by a fingerprint of the page read, in `latency_data.SOURCES`). |
-| `results/` | Fit outputs (not committed), one folder per run: `results/<stage>/<run ID>/`, the ID made at launch (`tb_acf.runs`, `docs/remote-running.md`). Notebook 03 reads the newest finished cohort-stage run on the 6 x 6 grid, or the one in `$TB_ACF_COHORT_RUN` (see `tools/run_cohort_stage.py`). |
+| `notebooks/` | Narrated runs: `01-LatencyCohorts` (the raw contact cohort data), `02-ProgressionStage` (the fit, and natural history from infection to outcome). They import from the package and define no models. Committed **without outputs**. |
+| `src/tb_progression/tb_progression/` | The method, installed in editable mode (`import tb_progression`). The outer folder holds its `pyproject.toml`. |
+| `  latency_data.py` | The contact cohorts (Trauer 2016, Sloot 2014, Reichler 2018): sources, published totals, loaders. |
+| `  model.py`, `likelihood.py`, `fit.py` | The progression cohort model (infection states, the landscape, detection in contact cohorts), its likelihood, and the fit (sources, priors, NUTS). |
+| `  detection.py` | How detection depends on extent. |
+| `  natural_history.py` | The untreated course of a newly infected person, from infection to outcome. |
+| `tests/` | pytest tests, run by `pixi run check`. `test_progression_reference.py` checks the likelihood against values recorded in `tb_acf` before the split; `test_cohort_handover.py` what comes from `tb_acf`; `test_summer4_guide.py` keeps the guide honest. |
+| `docs/` | `progression-stage.md` (method, draft), `progression-from-infection-structure.md`, `progression-from-infection-data.md` (the structure and the choice of cohorts), `case-detection.md` (detection on the landscape), `natural-history-stage.md` (the plan from before the split: background), `summer4-guide.md`. |
+| `tools/` | `extract_latency_cohorts.py` (`pixi run extract-latency`), `summer4_api.py` (`pixi run api`), `check.py`, `clear_notebooks.py`. |
+| `data/` | Contact cohort data, each file stamped with the UTC time it was made; code reads the newest. Made by `pixi run extract-latency` from the papers' PDFs in `data/sources/`, which is gitignored: the PDFs are copyrighted, and each is pinned by a fingerprint of the page read, in `latency_data.SOURCES`. |
 
 **Documentation tiers.** Anything epidemiological or algorithmic (model structure, parameters,
 priors, likelihoods, hierarchical links, the calibration steps) gets a docstring that says what it
@@ -86,7 +90,7 @@ they do.
   the work is done. For a quick look at a model, write a short script and
   `pixi run python` it rather than reasoning about what summer4 will do.
 - **Keep model code importable.** When a model grows past a notebook cell or two, move
-  its construction into a function in `src/tb_acf/tb_acf/` (for example
+  its construction into a function in `src/tb_progression/tb_progression/` (for example
   `build_model() -> FlowModel` in `model.py`) and add a test in `tests/` that compiles
   and runs it.
 - **Check results, not just that code runs.** Code that runs can still be wrong:
@@ -107,7 +111,7 @@ they do.
 
 ## Troubleshooting
 
-- **`ModuleNotFoundError` for `tb_acf` only in Jupyter**: the notebook kernel is
+- **`ModuleNotFoundError` for `tb_progression` only in Jupyter**: the notebook kernel is
   not this project's environment (it can happen after moving or copying `.pixi/`). Select
   the kernel at `.pixi/envs/default/bin/python`, or re-register it with
   `pixi run python -m ipykernel install --prefix .pixi/envs/default --name python3`.

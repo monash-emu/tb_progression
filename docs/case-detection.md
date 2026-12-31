@@ -1,12 +1,12 @@
 # Case detection on the active-TB landscape
 
 **Status:** passive detection and treatment implemented in the simulation stage's
-`health_system.py` (section 4), which is on `main` (`docs/natural-history-stage.md`); on this branch
-only the extent form (section 8) is used, in `tb_acf.detection`, for detection in contact cohorts. ACF
+`health_system.py` (section 4), which is in `tb_acf` at the tag `simulation-stage` (`docs/natural-history-stage.md`); here
+only the extent form (section 8) is used, in `tb_progression.detection`, for detection in contact cohorts. ACF
 agreed in outline (section 5), not yet implemented. It covers tasks A6 (passive case detection) and B4 (how screening tools see the
 grid) in `TASKS.md`.
 
-This note describes how people leave the active-TB landscape (`docs/active-tb-landscape.md`) by
+This note describes how people leave the active-TB landscape (`tb_acf`'s `docs/active-tb-landscape.md`) by
 being diagnosed, either through passive case detection (people presenting for care) or through
 active case-finding (ACF, screening). Both processes share one structure: a time-varying rate times
 separate effects of extent and focus. This note records that structure, the form chosen for each

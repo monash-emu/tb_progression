@@ -1,7 +1,7 @@
 # Progression stage: method (draft)
 
 How progression from infection is estimated from the contact cohorts. It sits between the cohort
-stage (natural history of active disease, `docs/cohort-stage.md`) and the simulation stage (the
+stage (natural history of active disease, `tb_acf`'s `docs/cohort-stage.md`) and the simulation stage (the
 population model), and is fitted after the cohort stage, taking its landscape as given. The
 structure is decided in [`progression-from-infection-structure.md`](progression-from-infection-structure.md)
 and the data sources in [`progression-from-infection-data.md`](progression-from-infection-data.md).
@@ -9,7 +9,7 @@ This is a draft: the decisions still open are marked.
 
 ## 1. Data
 
-The three contact cohorts in `tb_acf.latency_data` (`pixi run extract-latency`): Trauer et al.
+The three contact cohorts in `tb_progression.latency_data` (`pixi run extract-latency`): Trauer et al.
 2016 (Kaplan-Meier steps by age, 0-4, 5-14, 15+), Sloot et al. 2014 (life table by age, and steps
 for the two younger groups) and Reichler et al. 2018 (life table, all ages together). That module
 documents each study's time zero, inclusion, preventive therapy and censoring.
@@ -37,7 +37,7 @@ stage (`cohort_stage.model.linear_generator`).
 
 ## 3. Detection in contact cohorts
 
-The simulation stage's detection (on `main`; `docs/case-detection.md`) is
+The simulation stage's detection (in `tb_acf`, tag `simulation-stage`; `docs/case-detection.md`) is
 passive detection in a high-burden setting, scaled up over calendar time. It does not apply here:
 contacts in low-burden settings are screened at baseline and followed up, and are found far
 faster. So the progression stage has its own detection, with its own parameters:
@@ -51,7 +51,7 @@ faster. So the progression stage has its own detection, with its own parameters:
   year, only 8% of new disease is diagnosed within a month and 56% ever (the rest heals first);
   with $k_c = 0$, 59% within a month and 87% ever (6 x 6 grid, 2026-12-10).
 - **Decided for now: one fixed level, shared by all three studies**
-  (`contact_detection_rate`, a placeholder in `tb_acf.progression_stage.model`). It is unlikely to
+  (`contact_detection_rate`, a placeholder in `tb_progression.model`). It is unlikely to
   be identifiable: it trades off against $\pi$ and the landscape's healing, and the cohort curves
   barely separate them. Per-study levels, estimated or fixed, remain options to revisit.
 
@@ -74,7 +74,7 @@ healing makes that second effect explicit rather than hidden in $\pi$.
   matters mainly if it differs by subgroup: attributed wrongly by age, it would raise the early
   rate in one age group and lower it in another, while leaving the total right. Because the
   estimates are age-specific, this is noted as a limitation.
-- **Censoring** as each study reports it (`tb_acf.latency_data`): preventive therapy as censoring
+- **Censoring** as each study reports it (`tb_progression.latency_data`): preventive therapy as censoring
   or a protected fraction (Trauer and Sloot give cohort-wide counts only), administrative
   censoring at the end of follow-up, and registry matching ending (Reichler). Modelled inside the
   cohort model rather than using the studies' imputed curves.
@@ -119,12 +119,12 @@ to the simulation stage).
 1. Reichler's age mix (section 5): the first fit shows it matters most.
 2. No offset versus an offset with baseline screening (section 4).
 3. Preventive therapy: censoring or a protected fraction (section 4).
-4. Trauer's censoring, which is not in its figure (`tb_acf.progression_stage.likelihood`).
+4. Trauer's censoring, which is not in its figure (`tb_progression.likelihood`).
 5. Likelihood details: binomial or beta-binomial (section 6).
 
 ## 9. Code so far, and a first fit
 
-- `tb_acf.progression_stage.model`: the cohort model of section 2, with detection as in section 3
+- `tb_progression.model`: the cohort model of section 2, with detection as in section 3
   and no offset, parameterised by $\pi$, $\kappa$, $h$ and $\omega$ ($\beta$ and $\gamma$ computed
   from them). `ProgressionCohortModel.cumulative_diagnosed_many` gives the cumulative proportion
   diagnosed for several parameter sets, solved exactly with weekly matrix-exponential steps.
@@ -132,12 +132,12 @@ to the simulation stage).
   wrong matrices under `jax.jit` in this model (entries of order 1e7 where at most 1 is possible),
   while matching SciPy uncompiled. The cohort stage's use of it was checked and matches SciPy
   compiled (to 2e-15).
-- `tb_acf.progression_stage.likelihood`: each source as intervals (at risk, cases), binomial per
+- `tb_progression.likelihood`: each source as intervals (at risk, cases), binomial per
   interval, $\pi$ and $\kappa$ by age, $h$ and $\omega$ shared; approximations listed in its docstring.
-- `tb_acf.progression_stage.fit`: the sources (`SOURCES`; Trauer and Sloot are `CORE_SOURCES`), flat
+- `tb_progression.fit`: the sources (`SOURCES`; Trauer and Sloot are `CORE_SOURCES`), flat
   priors (log scale for $\pi$, $\kappa$, $h$; $[0, 1]$ for $\omega$), the numpyro model (one factor per
-  source; $\omega$ optionally fixed) and NUTS. Run in `notebooks/05-ProgressionStage.ipynb`, with
-  natural history from infection to outcome (`tb_acf.natural_history`). First results: TASKS D2a.
+  source; $\omega$ optionally fixed) and NUTS. Run in `notebooks/02-ProgressionStage.ipynb`, with
+  natural history from infection to outcome (`tb_progression.natural_history`). First results: TASKS D2a.
 - Tests (`tests/test_progression_stage.py`): every flow's edges; the long-run share cleared is
   $(1-q)(1-\omega)$; the matrix exponential matches SciPy compiled; the likelihood is finite and
   the same compiled and not.

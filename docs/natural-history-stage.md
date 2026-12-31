@@ -1,5 +1,10 @@
 # The natural history stage: scope and plan
 
+**Background, from before the split.** Since 31 December 2026 the cohort stage and the progression stage are two papers in
+two repositories: the cohort stage in [tb_acf](https://github.com/monash-emu/tb_acf), the progression stage here. This is
+the plan agreed on 19 December, kept for its reasoning; "this branch" and "`main`" below are `tb_acf`'s, and the
+simulation stage is there at the tag `simulation-stage`. Where it differs from `TASKS.md`, `TASKS.md` is right.
+
 Agreed 19 December 2026. The project is in two parts:
 
 - the **natural history stage** (this branch, `natural-history`): how people move from *Mtb*
@@ -34,7 +39,7 @@ active TB, and the two stages belong together.
 
 The landscape is also meant to outlast this analysis: a general framework, fitted here to mortality,
 to which data on tests and symptoms can later be mapped through observation models
-(`docs/active-tb-landscape.md`, section 2).
+(`tb_acf`'s `docs/active-tb-landscape.md`, section 2).
 
 ## 2. The two parts
 
@@ -48,7 +53,7 @@ to which data on tests and symptoms can later be mapped through observation mode
 
 The landscape is kept as designed, including the extrapulmonary row: it is the structure intended for
 later TB models, and the main analysis is on a 6 x 6 pulmonary grid. The same landscape is also fitted
-on 2 x 2 and 4 x 4 grids (decided 29 December 2026; `docs/cohort-stage.md` section 11), so that people
+on 2 x 2 and 4 x 4 grids (decided 29 December 2026; `tb_acf`'s `docs/cohort-stage.md` section 11), so that people
 building simpler models can take compartment rates directly. These are coarser versions of one model,
 not different structures.
 
@@ -58,10 +63,10 @@ to the simulation stage.
 
 ## 3. What the natural history stage contains
 
-1. **The active-TB landscape** (`docs/active-tb-landscape.md`): untreated disease as drift and
+1. **The active-TB landscape** (`tb_acf`'s `docs/active-tb-landscape.md`): untreated disease as drift and
    diffusion over extent of pathology and focus (proximity to the airways), with healing at minimal
    extent and death at far-advanced extent.
-2. **The cohort stage** (`docs/cohort-stage.md`): the landscape fitted to the historical cohorts'
+2. **The cohort stage** (`tb_acf`'s `docs/cohort-stage.md`): the landscape fitted to the historical cohorts'
    cumulative TB deaths, O and C cohorts together, each cohort at its own drift towards
    far-advanced disease drawn from a between-cohort distribution.
 3. **The progression structure** (`docs/progression-from-infection-structure.md`): a general
@@ -119,7 +124,7 @@ These are the outputs, not findings: the findings are written after the runs.
 
 - Historical untreated cohorts: Tiemersma et al. (2011), as compiled by Ragonnet et al.
   (`tb_acf.cohort_stage.data`).
-- Contact cohorts (`tb_acf.latency_data`; `docs/progression-from-infection-data.md`): Trauer 2016
+- Contact cohorts (`tb_progression.latency_data`; `docs/progression-from-infection-data.md`): Trauer 2016
   and Sloot 2014, the core; Reichler 2018, supporting, added once its age mix is represented.
 
 **Candidates for validation, or calibration if needed**
@@ -161,7 +166,7 @@ detection and treatment, demography, mixing, settings, joint calibration), `tb_a
 `docs/multisetting-overview.html`, and the transmission, passive detection and treatment parameters.
 The latency cohort notebook was renumbered from 07 to 04. All of it is on `main`.
 
-The detection weights by extent, which the progression stage uses, moved to `tb_acf.detection`.
+The detection weights by extent, which the progression stage uses, moved to `tb_progression.detection`.
 `docs/case-detection.md` stays, as the design of detection on the landscape that both stages use.
 
 ## 8. The path

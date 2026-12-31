@@ -2,7 +2,7 @@
 
 How the transition from *Mtb* infection to active TB is structured (TASKS D). This records the
 reasoning so far: a general structure is written down first, then flows are removed one decision at
-a time, as was done for the active landscape (`docs/active-tb-landscape.md`). The choice of data
+a time, as was done for the active landscape (`tb_acf`'s `docs/active-tb-landscape.md`). The choice of data
 source is in [`progression-from-infection-data.md`](progression-from-infection-data.md).
 
 **Notation.** Sections 2–8 use subscripts ($\pi_I$, $\pi_C$, $\gamma_I$, $\gamma_C$, $h_L$) to tell

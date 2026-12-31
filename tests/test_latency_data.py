@@ -1,4 +1,4 @@
-"""The latency cohort data (tb_acf.latency_data) against the numbers published with them."""
+"""The latency cohort data (tb_progression.latency_data) against the numbers published with them."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from tb_acf.latency_data import (
+from tb_progression.latency_data import (
     AGE_GROUPS,
     REICHLER_CONTACTS,
     ROOT,
@@ -106,7 +106,7 @@ def test_extraction_reproduces_committed_data():
 
 
 def test_preventive_therapy_counts_add_up():
-    from tb_acf.latency_data import SLOOT_PREVENTIVE_THERAPY as sloot, TRAUER_PREVENTIVE_THERAPY as trauer
+    from tb_progression.latency_data import SLOOT_PREVENTIVE_THERAPY as sloot, TRAUER_PREVENTIVE_THERAPY as trauer
 
     assert sum(trauer.values()) == sum(TRAUER_CONTACTS.values()) == 613
     assert trauer["developed_tb"] == sum(TRAUER_CASES.values())

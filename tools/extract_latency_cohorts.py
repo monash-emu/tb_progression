@@ -3,7 +3,7 @@
     pixi run extract-latency [--sources DIR] [--out DIR] [--overlays DIR]
 
 The PDFs are not in the repository (publisher copyright); put them in ``data/sources/`` under the
-names in ``tb_acf.latency_data.SOURCES``. The page read from each is checked against a fingerprint of
+names in ``tb_progression.latency_data.SOURCES``. The page read from each is checked against a fingerprint of
 its text and vector paths first, so the data always come from the same version of the paper (the
 fingerprint ignores file metadata and download stamps, which change whenever the file is saved
 again or downloaded). What is extracted, and how:
@@ -38,7 +38,7 @@ from pathlib import Path
 import pandas as pd
 import pymupdf
 
-from tb_acf.latency_data import (
+from tb_progression.latency_data import (
     AGE_GROUPS,
     DATA_DIR,
     ROOT,
@@ -178,7 +178,7 @@ def outline_staircase(items) -> tuple[list[tuple[float, float]], float]:
 
 
 def extract_trauer(sources_dir: Path) -> tuple[pd.DataFrame, list]:
-    """Trauer's raw Kaplan-Meier steps by age (see ``tb_acf.latency_data.trauer_steps``)."""
+    """Trauer's raw Kaplan-Meier steps by age (see ``tb_progression.latency_data.trauer_steps``)."""
     page = open_source("trauer2016", sources_dir)
     (x0, x_scale), (y0, y_scale) = trauer_calibration(page)
     lines = [d for d in page.get_drawings()
@@ -299,7 +299,7 @@ LABEL = re.compile(rf"^(<0d|\d+|\d+[{MINUS}–-]\d+)$")
 
 
 def extract_reichler(sources_dir: Path) -> pd.DataFrame:
-    """Reichler's Table 3 (see ``tb_acf.latency_data.reichler_life_table``)."""
+    """Reichler's Table 3 (see ``tb_progression.latency_data.reichler_life_table``)."""
     page = open_source("reichler2018", sources_dir)
     text = page.get_text()
     if "Table 3." not in text or "499 Contacts" not in text:

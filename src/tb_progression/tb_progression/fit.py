@@ -2,7 +2,7 @@
 
 The model (``progression_model``) samples the progression parameters of
 ``docs/progression-from-infection-structure.md`` section 10, as the likelihood takes them
-(``tb_acf.progression_stage.likelihood``):
+(``tb_progression.likelihood``):
 
 - $\\pi$ (``progression_rate``, per year) and $\\kappa$ (``containment_rate``, per year), one value
   per age group (0-4, 5-14, 15+), each sampled on the log scale;
@@ -11,7 +11,7 @@ The model (``progression_model``) samples the progression parameters of
   positions on progression are fits at fixed values of $\\omega$ (``docs/progression-stage.md``
   section 7).
 
-The landscape is fixed at the cohort stage's posterior means (``tb_acf.progression_stage.model``).
+The landscape is fixed at the cohort stage's posterior means (``tb_progression.model``).
 Priors are flat: on the log scale for the rates (positive, order of magnitude unknown), on
 $[0, 1]$ for $\\omega$. Each source is one likelihood, summed (``SOURCES``); Trauer and Sloot are
 the core (``CORE_SOURCES``).
@@ -30,7 +30,7 @@ import numpyro.distributions as dist
 from numpyro.infer import MCMC, NUTS, init_to_value
 
 from tb_acf.cohort_stage.fit import Prior
-from tb_acf.progression_stage.likelihood import (
+from tb_progression.likelihood import (
     AGE_GROUPS,
     Intervals,
     ProgressionLikelihood,

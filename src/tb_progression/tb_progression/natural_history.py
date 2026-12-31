@@ -1,7 +1,7 @@
 """Natural history from infection to outcome: the cohort and progression stages together.
 
 A cohort of one person, newly infected at time zero (in ``incipient``), followed through every
-state of the progression cohort model (``tb_acf.progression_stage.model``): incipient, contained
+state of the progression cohort model (``tb_progression.model``): incipient, contained
 and cleared infection, active TB on the landscape (by extent and by focus), recovery, and TB death.
 Untreated: contact detection is switched off (``contact_detection_rate`` = 0), so nobody is
 diagnosed, and there is no background mortality or reinfection. Everything is a proportion of the
@@ -20,8 +20,8 @@ import numpy as np
 import pandas as pd
 
 from tb_acf.cohort_stage.model import linear_generator
-from tb_acf.progression_stage.likelihood import age_params
-from tb_acf.progression_stage.model import ProgressionCohortModel, expm_scaled_taylor
+from tb_progression.likelihood import age_params
+from tb_progression.model import ProgressionCohortModel, expm_scaled_taylor
 
 UNTREATED = {"contact_detection_rate": 0.0}
 INFECTION_STATES = ("incipient", "contained", "cleared")
@@ -59,5 +59,5 @@ def infection_course(model: ProgressionCohortModel, params: dict, years: float, 
 def age_group_course(model: ProgressionCohortModel, theta: dict, age_group: str, years: float,
                      dt: float = 1.0 / 12.0) -> pd.DataFrame:
     """``infection_course`` for one age group, at the progression stage's parameters ``theta``
-    (as the likelihood takes them, ``tb_acf.progression_stage.fit.theta_from_sites``)."""
+    (as the likelihood takes them, ``tb_progression.fit.theta_from_sites``)."""
     return infection_course(model, age_params(model, theta, age_group), years, dt)

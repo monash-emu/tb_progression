@@ -6,7 +6,7 @@ import pytest
 
 from tb_acf.active_course import grid
 from tb_acf.cohort_stage.model import linear_generator
-from tb_acf.progression_stage.model import build_progression_cohort_model
+from tb_progression.model import build_progression_cohort_model
 
 
 @pytest.fixture(scope="module")
@@ -54,7 +54,7 @@ def test_matrix_exponential_matches_scipy_when_compiled(model):
     import jax.numpy as jnp
     import scipy.linalg
 
-    from tb_acf.progression_stage.model import expm_scaled_taylor
+    from tb_progression.model import expm_scaled_taylor
 
     dt = 7.0 / 365.25
     sets = [model.params({"progression_rate": pi, "containment_rate": kappa}) for pi, kappa in ((2.0, 4.0), (0.5, 4.0), (0.1, 70.0))]
@@ -65,7 +65,7 @@ def test_matrix_exponential_matches_scipy_when_compiled(model):
 
 
 def test_likelihood_is_finite_compiled():
-    from tb_acf.progression_stage.likelihood import AGE_GROUPS, ProgressionLikelihood, all_intervals
+    from tb_progression.likelihood import AGE_GROUPS, ProgressionLikelihood, all_intervals
 
     focus, extent = grid(4, 4)
     lik = ProgressionLikelihood(build_progression_cohort_model(focus, extent), all_intervals())
@@ -82,7 +82,7 @@ def test_fit_model_density_is_the_likelihood_plus_flat_priors(model):
     flat priors' constant log densities; fixing omega removes its site."""
     from numpyro.infer.util import log_density
 
-    from tb_acf.progression_stage.fit import INIT_VALUES, PRIORS, build_likelihood, progression_model, theta_from_sites
+    from tb_progression.fit import INIT_VALUES, PRIORS, build_likelihood, progression_model, theta_from_sites
 
     lik = build_likelihood(model)
     params = {k: np.asarray(v, float) for k, v in INIT_VALUES.items()}
@@ -100,7 +100,7 @@ def test_fit_model_density_is_the_likelihood_plus_flat_priors(model):
 def test_infection_course_conserves_and_ends_in_its_fates(model, omega):
     """Untreated, a newly infected person ends cleared, recovered or dead of TB, in the shares the
     structure implies: cleared (1 - q)(1 - omega), the rest progressed (and then healed or died)."""
-    from tb_acf.natural_history import INFECTION_STATES, infection_course
+    from tb_progression.natural_history import INFECTION_STATES, infection_course
 
     p = model.params({"reactivation_share": omega})
     course = infection_course(model, p, years=3000.0, dt=1.0)

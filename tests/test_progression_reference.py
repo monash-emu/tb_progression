@@ -7,8 +7,8 @@ from pathlib import Path
 import numpy as np
 
 from tb_acf.active_course import grid
-from tb_acf.progression_stage.likelihood import ProgressionLikelihood, all_intervals
-from tb_acf.progression_stage.model import build_progression_cohort_model
+from tb_progression.likelihood import ProgressionLikelihood, all_intervals
+from tb_progression.model import build_progression_cohort_model
 
 REFERENCE = json.loads((Path(__file__).parent / "golden" / "progression_reference.json").read_text())
 

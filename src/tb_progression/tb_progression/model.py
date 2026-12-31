@@ -21,7 +21,7 @@ Active disease follows the cohort stage's landscape (``tb_acf.active_course``), 
 minimal extent. People with active TB are diagnosed at
 $r_c\\,g(x)$ into ``diagnosed``, the observed event: $r_c$ (``contact_detection_rate``, per year)
 is the rate for the most extensive disease, and $g(x) = x^{k_c}$
-(``tb_acf.detection.extent_detection_weights``) has its own power $k_c$
+(``tb_progression.detection.extent_detection_weights``) has its own power $k_c$
 (``contact_detect_extent_power``). This is the form passive detection takes in a population
 (``docs/case-detection.md``), but contact screening (chest X-ray, sputum) finds minimal disease, so
 $k_c$ is set to 0 for now: with a power of 1, detection would wait for extent to grow and nearly half of disease
@@ -45,7 +45,7 @@ from summer4 import FlowModel, Param, Property, TransitionFlow, Multiply
 from tb_acf.active_course import add_active_course, entry_focus_split, stratify_active
 from tb_acf.cohort_stage.model import NATURAL_HISTORY_KEYS, linear_generator
 from tb_acf.parameters import FIXED_PARAMS
-from tb_acf.detection import extent_detection_weights
+from tb_progression.detection import extent_detection_weights
 
 STATES = ["incipient", "contained", "cleared", "active", "recovered", "diagnosed"]
 
